@@ -1,0 +1,35 @@
+--- a/chrome/service_worker.js
++++ b/chrome/service_worker.js
+@@ -2,13 +2,13 @@
+ 
+ chrome.webRequest.onBeforeRedirect.addListener(
+     function(details) {
+-        if(details.redirectUrl.includes("postnl://login") === false) {
++        if(details.redirectUrl.includes("nl.tpp.mobile.android://login.postnl.nl/android/nl.tpp.mobile.android/callback") === false) {
+             return;
+         }
+ 
+         chrome.tabs.update({
+             url: details.redirectUrl.replace(
+-                "postnl://login",
++                "nl.tpp.mobile.android://login.postnl.nl/android/nl.tpp.mobile.android/callback",
+                 "https://my.home-assistant.io/redirect/oauth"
+                 )
+             });
+--- a/firefox/background.js
++++ b/firefox/background.js
+@@ -7,12 +7,12 @@
+                 continue;
+             }
+              
+-            if(details.responseHeaders[key]['value'].includes("postnl://login") === false) {
++            if(details.responseHeaders[key]['value'].includes("nl.tpp.mobile.android://login.postnl.nl/android/nl.tpp.mobile.android/callback") === false) {
+                 return;
+             }
+ 
+             details.responseHeaders[key]['value'] = details.responseHeaders[key]['value'].replace(
+-                "postnl://login",
++                "nl.tpp.mobile.android://login.postnl.nl/android/nl.tpp.mobile.android/callback",
+                 "https://my.home-assistant.io/redirect/oauth"
+             );
+         }

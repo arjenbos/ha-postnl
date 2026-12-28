@@ -53,6 +53,7 @@ class OAuth2Impl(AuthImplementation):
             "code_challenge": self.code_challenge,
             "code_challenge_method": "S256",
             "scope": POSTNL_SCOPE,
+            "prompt": "login",
         }
 
     async def async_resolve_external_data(self, external_data: Any) -> dict[str, Any]:

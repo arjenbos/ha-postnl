@@ -116,7 +116,9 @@ async def test_duplicate_legacy_account(
     assert result["reason"] == "already_configured"
 
 
-@pytest.mark.parametrize("failure", ["auth", "wrong_account", "duplicate"])
+@pytest.mark.parametrize(
+    "failure", ["auth", "wrong_account", "auth0_subject", "duplicate"]
+)
 async def test_setup_identity_failure(
     hass: HomeAssistant,
     application_credentials: None,
@@ -127,6 +129,8 @@ async def test_setup_identity_failure(
     """Reject incorrect identity instead of associating it with old entities."""
     if failure == "auth":
         mock_api.userinfo.side_effect = PostNLAuthenticationError()
+    elif failure == "auth0_subject":
+        mock_api.userinfo.return_value = {"sub": "auth0|test-account"}
     elif failure == "wrong_account":
         mock_api.userinfo.return_value = {"account_id": "other-account"}
     else:

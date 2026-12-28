@@ -21,7 +21,10 @@ class Account:
     @classmethod
     def from_userinfo(cls, data: JsonObject) -> Self:
         """Require a nonempty account identifier before creating entities."""
-        account_id = data.get("account_id")
+        # Keep an explicit PostNL account ID when supplied. Auth0 otherwise
+        # identifies the account by its opaque subject; never rewrite that value
+        # or infer a legacy account mapping from email.
+        account_id = data.get("account_id", data.get("sub"))
         if not isinstance(account_id, str) or not account_id.strip():
             raise PostNLDataError("PostNL did not return a valid account identifier")
         email = data.get("email")
