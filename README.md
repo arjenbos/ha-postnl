@@ -35,6 +35,10 @@ Jinja's `default` filter) instead of relying on explicit `null` values.
 
 1. Install the [PostNL browser extension](https://github.com/arjenbos/ha-postnl-browser-extensions).
    It bridges PostNL's mobile-app redirect to Home Assistant's OAuth callback.
+   The extension must support the Auth0 callback
+   `nl.tpp.mobile.android://login.postnl.nl/android/nl.tpp.mobile.android/callback`;
+   versions that only handle `postnl://login` need updating. See the
+   [extension compatibility patch](browser_extensions/README.md).
 2. Add this repository to HACS as an integration, install it, and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration → PostNL**.
 4. If prompted for application credentials, enter a name and placeholder Client ID
@@ -59,6 +63,18 @@ four tracking requests run together. Each request has a 30-second timeout, and a
 whole update is bounded to 60 seconds. Offline or invalid responses make the
 sensors unavailable until a later update succeeds; an outage and recovery are
 logged once each. Updates can be disabled using Home Assistant's system options.
+
+PostNL now uses Auth0 (`/authorize`, `/oauth/token`, and `/userinfo`). The
+integration uses the Android app's public client with PKCE and requests
+`offline_access` for refresh tokens. The registered callback is a mobile URI,
+so the browser extension is still required for setup and reauthentication.
+
+After upgrading, existing accounts may need reauthentication because old-provider
+refresh tokens may no longer work. Auth0 user information can identify accounts
+using `sub` instead of `account_id`. If that identifier differs from the stored
+account ID, reauthentication stops with an account mismatch. There is no verified
+mapping between these identifiers; removing and re-adding the account can change
+entity IDs and require dashboard or automation updates.
 
 Tokens are refreshed automatically. If PostNL revokes access, Home Assistant asks
 you to reauthenticate. Use the same account: another account's credentials cannot

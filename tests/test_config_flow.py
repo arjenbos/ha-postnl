@@ -2,7 +2,7 @@
 
 import base64
 import hashlib
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohttp import ClientConnectionError
 import pytest
@@ -41,6 +41,7 @@ async def test_oauth_creates_entry(
     assert url.query["client_id"] == POSTNL_CLIENT_ID
     assert url.query["redirect_uri"] == POSTNL_REDIRECT_URI
     assert url.query["scope"] == POSTNL_SCOPE
+    assert url.query["prompt"] == "login"
     assert url.query["code_challenge_method"] == "S256"
     assert url.query["state"]
 
@@ -217,3 +218,23 @@ async def test_retention_options(
     assert config_entry.runtime_data is not previous
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
     assert result["data_schema"]({}) == {"delivered_retention_days": 7}
+
+
+async def test_auth0_subject_creates_entry(
+    hass: HomeAssistant,
+    application_credentials: None,
+    mock_api: MagicMock,
+    aioclient_mock: AiohttpClientMocker,
+    token: dict,
+) -> None:
+    """Use Auth0's opaque subject when userinfo omits the legacy account ID."""
+    mock_api.userinfo.return_value = {
+        "sub": "auth0|test-account",
+        "email": "test@example.com",
+    }
+    aioclient_mock.post(POSTNL_TOKEN_URL, json=token)
+    with patch("custom_components.postnl.async_setup_entry", return_value=True):
+        result = await finish_oauth(hass, await start_oauth(hass))
+        await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == "auth0|test-account"

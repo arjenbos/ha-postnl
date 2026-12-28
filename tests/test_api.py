@@ -18,7 +18,7 @@ from custom_components.postnl.login_api import PostNLLoginAPI
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-USERINFO_URL = f"{PostNLLoginAPI.base_url}/profiles/oidc/userinfo"
+USERINFO_URL = "https://login.postnl.nl/userinfo"
 
 
 @pytest.mark.parametrize("tracking", [False, True])

@@ -1,3 +1,5 @@
+# Keep transitive dependencies aligned with the pinned Home Assistant release.
+-c https://raw.githubusercontent.com/home-assistant/core/2026.10.0/homeassistant/package_constraints.txt
 homeassistant==2026.10.0
 pytest-homeassistant-custom-component==0.13.371
 ruff==0.15.13
